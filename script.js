@@ -1,7 +1,13 @@
 (() => {
   'use strict';
 
-  ['heroVideo', 'menuBurgerVideo'].forEach((id) => {
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  window.scrollTo(0, 0);
+  window.addEventListener('load', () => window.scrollTo(0, 0));
+
+  ['heroVideo', 'menuBurgerVideo', 'menuFriesVideo', 'menuShawarmaVideo'].forEach((id) => {
     const vid = document.getElementById(id);
     if (vid) {
       vid.muted = true;
@@ -274,4 +280,214 @@
     openCart();
     showToast(`${activeProduct.name} added to bag`);
   });
+
+  // =====================================================
+  // Live User Location & OSRM Delivery Distance Map
+  // =====================================================
+  const liveMapEl = document.getElementById('live-map');
+  if (liveMapEl && typeof L !== 'undefined') {
+    const kitchenCoords = [23.7937, 90.4043];
+    const statusTitle = document.getElementById('status-title');
+    const statusSubtitle = document.getElementById('status-subtitle');
+    const liveDot = document.getElementById('live-dot');
+    const locationInput = document.getElementById('location-input');
+    const searchBtn = document.getElementById('search-btn');
+    const gpsBtn = document.getElementById('gps-btn');
+    const directionsBtn = document.getElementById('directions-btn');
+
+    const map = L.map('live-map', {
+      center: kitchenCoords,
+      zoom: 14,
+      zoomControl: true,
+      scrollWheelZoom: false,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+    }).addTo(map);
+
+    const kitchenIcon = L.divIcon({
+      className: '',
+      html: `
+        <div class="kitchen-pin-wrapper">
+          <div class="kitchen-label">EMBER &amp; BUN &bull; Flagship Kitchen</div>
+          <div class="pin-pulse"></div>
+          <div class="pin-dot"></div>
+        </div>
+      `,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+    });
+    L.marker(kitchenCoords, { icon: kitchenIcon }).addTo(map);
+
+    let userMarker = null;
+    let routeGlowLine = null;
+    let routeDashLine = null;
+    let bikeMarker = null;
+    let animFrame = null;
+
+    const userIcon = L.divIcon({
+      className: '',
+      html: `<div class="user-pin-dot"></div>`,
+      iconSize: [14, 14],
+      iconAnchor: [7, 7],
+    });
+
+    const bikeIcon = L.divIcon({
+      className: '',
+      html: `
+        <div class="bike-marker">
+          <svg width="16" height="16" fill="none" stroke="#F5B841" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="5.5" cy="17.5" r="2.8" />
+            <circle cx="18.5" cy="17.5" r="2.8" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 6h2l1.5 6.5M5.5 17.5l3-6.5h6l-2 6.5M8.5 11L7 8H5" />
+          </svg>
+        </div>
+      `,
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
+    });
+
+    function startBikeAnimation(path) {
+      if (path.length < 2) return;
+      bikeMarker = L.marker(path[0], { icon: bikeIcon }).addTo(map);
+
+      let i = 0;
+      let progress = 0;
+      const stepSpeed = 0.22;
+
+      function move() {
+        const start = path[i];
+        const end = path[i + 1];
+        const lat = start[0] + (end[0] - start[0]) * progress;
+        const lng = start[1] + (end[1] - start[1]) * progress;
+        bikeMarker.setLatLng([lat, lng]);
+
+        progress += stepSpeed;
+        if (progress >= 1) {
+          progress = 0;
+          i++;
+          if (i >= path.length - 1) i = 0;
+        }
+        animFrame = requestAnimationFrame(move);
+      }
+      move();
+    }
+
+    async function setUserLocation(lat, lng, labelText = '') {
+      localStorage.setItem('ember_user_location', JSON.stringify({ lat, lng, labelText }));
+
+      if (directionsBtn) {
+        directionsBtn.href = `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${kitchenCoords[0]},${kitchenCoords[1]}`;
+      }
+
+      if (userMarker) {
+        userMarker.setLatLng([lat, lng]);
+      } else {
+        userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map);
+      }
+
+      if (statusTitle) statusTitle.textContent = 'Calculating Route...';
+      if (statusSubtitle) statusSubtitle.textContent = 'Finding fastest path from kitchen';
+      if (liveDot) liveDot.className = 'rider-live-dot rider-live-dot--amber';
+
+      if (routeGlowLine) map.removeLayer(routeGlowLine);
+      if (routeDashLine) map.removeLayer(routeDashLine);
+      if (bikeMarker) map.removeLayer(bikeMarker);
+      if (animFrame) cancelAnimationFrame(animFrame);
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${kitchenCoords[1]},${kitchenCoords[0]};${lng},${lat}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!data.routes || data.routes.length === 0) throw new Error('No route found');
+
+        const route = data.routes[0];
+        const coords = route.geometry.coordinates.map(([cLng, cLat]) => [cLat, cLng]);
+        const distanceKm = (route.distance / 1000).toFixed(2);
+        const durationMins = Math.max(5, Math.round(route.duration / 60) + 10);
+
+        routeGlowLine = L.polyline(coords, { color: '#F5B841', weight: 8, opacity: 0.18 }).addTo(map);
+        routeDashLine = L.polyline(coords, { color: '#F5B841', weight: 3, opacity: 0.95, dashArray: '6, 8' }).addTo(map);
+
+        map.fitBounds(routeDashLine.getBounds(), { padding: [55, 55] });
+
+        if (liveDot) liveDot.className = 'rider-live-dot';
+        if (statusTitle) statusTitle.textContent = `${distanceKm} km from Kitchen`;
+        if (statusSubtitle) statusSubtitle.textContent = `Est. delivery ~${durationMins} mins${labelText ? ' • ' + labelText : ''}`;
+
+        startBikeAnimation(coords);
+      } catch (err) {
+        if (statusTitle) statusTitle.textContent = 'Route unavailable';
+        if (statusSubtitle) statusSubtitle.textContent = 'Try picking another location nearby';
+        if (liveDot) liveDot.className = 'rider-live-dot rider-live-dot--error';
+      }
+    }
+
+    async function searchAddress() {
+      const query = locationInput?.value.trim();
+      if (!query) return;
+
+      if (searchBtn) searchBtn.textContent = '...';
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`
+        );
+        const results = await res.json();
+        if (results.length > 0) {
+          const { lat, lon, display_name } = results[0];
+          const shortName = display_name.split(',')[0];
+          setUserLocation(parseFloat(lat), parseFloat(lon), shortName);
+        } else {
+          if (statusTitle) statusTitle.textContent = 'Address not found';
+          if (statusSubtitle) statusSubtitle.textContent = 'Try adding area name (e.g. Banani, Dhaka)';
+        }
+      } catch (e) {
+        if (statusTitle) statusTitle.textContent = 'Search error';
+        if (statusSubtitle) statusSubtitle.textContent = 'Please try again';
+      } finally {
+        if (searchBtn) searchBtn.textContent = 'Find';
+      }
+    }
+
+    searchBtn?.addEventListener('click', searchAddress);
+    locationInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') searchAddress();
+    });
+
+    gpsBtn?.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showToast('Geolocation is not supported by your browser');
+        return;
+      }
+      if (statusTitle) statusTitle.textContent = 'Detecting GPS...';
+      if (statusSubtitle) statusSubtitle.textContent = 'Allow location access in browser';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (locationInput) locationInput.value = 'My Current Location';
+          setUserLocation(pos.coords.latitude, pos.coords.longitude, 'Your GPS');
+        },
+        () => {
+          if (statusTitle) statusTitle.textContent = 'Location permission denied';
+          if (statusSubtitle) statusSubtitle.textContent = 'Search your address or click map instead';
+        }
+      );
+    });
+
+    map.on('click', (e) => {
+      const { lat, lng } = e.latlng;
+      if (locationInput) locationInput.value = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      setUserLocation(lat, lng, 'Pinned Spot');
+    });
+
+    const saved = localStorage.getItem('ember_user_location');
+    if (saved) {
+      try {
+        const { lat, lng, labelText } = JSON.parse(saved);
+        if (locationInput) locationInput.value = labelText || '';
+        setUserLocation(lat, lng, labelText);
+      } catch {}
+    }
+  }
 })();

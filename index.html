@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,12 +18,7 @@
   <header class="glass-nav-wrap">
     <nav class="glass-nav" aria-label="Primary Navigation">
       <a href="#home" class="brand-logo" aria-label="EMBER & BUN Home">
-        <svg class="brand-icon" viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
-          <path d="M7 16C7 10.477 11.477 6 17 6H19C24.523 6 29 10.477 29 16H7Z" fill="#F4AE32" />
-          <rect x="6" y="18.5" width="24" height="3" rx="1.5" fill="#F5F0E7" />
-          <path d="M8 24H28C28 26.761 25.761 29 23 29H13C10.239 29 8 26.761 8 24Z" fill="#F4AE32" />
-        </svg>
-        <span class="brand-text">EMBER &amp; BUN</span>
+        <img src="assets/logo.png" alt="EMBER &amp; BUN Logo" class="brand-emblem" />
       </a>
 
       <ul class="nav-links" id="navLinks">
@@ -176,10 +172,22 @@
             </div>
           </div>
 
-          <!-- CATEGORY 02 — SIDES & BITES (Image LEFT, Details RIGHT) -->
+          <!-- CATEGORY 02 — SIDES & BITES (Motion Fries LEFT, Details RIGHT) -->
           <div class="menu-category-row menu-category-row--reverse reveal-on-scroll">
             <div class="menu-cat-visual">
-              <img src="assets/fries.jpg" alt="Crispy golden french fries" class="menu-seamless-img" loading="lazy" />
+              <div class="fries-motion-stage" id="friesMotionStage">
+                <video
+                  id="menuFriesVideo"
+                  class="menu-seamless-img fries-base-video"
+                  src="assets/menu-fries.mp4"
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  preload="auto"
+                  aria-label="Animated crispy french fries in bowl"
+                ></video>
+              </div>
             </div>
 
             <div class="menu-cat-details">
@@ -280,7 +288,19 @@
             </div>
 
             <div class="menu-cat-visual">
-              <img src="assets/wrap.jpg" alt="Artisan grilled shawarma wrap" class="menu-seamless-img" loading="lazy" />
+              <div class="shawarma-motion-stage" id="shawarmaMotionStage">
+                <video
+                  id="menuShawarmaVideo"
+                  class="menu-seamless-img shawarma-base-video"
+                  src="assets/menu-shawarma.mp4"
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  preload="auto"
+                  aria-label="Animated melting cheese shawarma wrap"
+                ></video>
+              </div>
             </div>
           </div>
         </div>
@@ -290,30 +310,49 @@
     <!-- =====================================================
          3. OUR STORY
          ===================================================== -->
-    <section class="section" id="story">
+    <section class="section story-section" id="story">
+      <div class="story-bg-glow" aria-hidden="true"></div>
       <div class="container story-grid">
-        <div class="story-media">
-          <img src="assets/hero-bun.jpg" alt="Artisan toasted brioche crown" loading="lazy" />
+        <!-- Left Column: Visual Card -->
+        <div class="story-media-wrap">
+          <div class="story-amber-glow" aria-hidden="true"></div>
+          <div class="story-media">
+            <img src="assets/story-burger.jpg" alt="Prime smash burger seared on a 550°F cast-iron griddle" loading="lazy" />
+            <div class="story-vignette" aria-hidden="true"></div>
+            <div class="story-badge">
+              <span class="story-badge-dot" aria-hidden="true"></span>
+              <span>Est. 2021 &bull; Small Batch Craft</span>
+            </div>
+          </div>
         </div>
+
+        <!-- Right Column: Editorial Story Content -->
         <div class="story-copy">
-          <span class="eyebrow">Our Story</span>
-          <h2 class="section-title">Born From Smoke, Patience &amp; Cast Iron.</h2>
-          <p>
-            EMBER &amp; BUN began in a 14-seat late-night kitchen with one obsession: treating the classic smash burger with the discipline of a steakhouse. We grind prime chuck and brisket fresh every morning, proof our brioche dough for 48 hours, and sear every patty to order over 550&deg;F iron.
-          </p>
-          <p>
-            No shortcuts, no heat lamps—just blistered edges, molten cheese, and sauces whisked in small batches before every service.
-          </p>
+          <p class="story-eyebrow">Our Story</p>
+          <h2 class="story-headline">
+            Born From Smoke,<br />
+            Patience &amp; <span class="story-gold">Cast Iron.</span>
+          </h2>
+          <div class="story-paragraphs">
+            <p>
+              EMBER &amp; BUN began in a 14-seat late-night kitchen with one obsession: treating the classic smash burger with the discipline of a steakhouse. We grind prime chuck and brisket fresh every morning, proof our brioche dough for 48 hours, and sear every patty to order over 550&deg;F iron.
+            </p>
+            <p>
+              No shortcuts, no heat lamps—just blistered edges, molten cheese, and sauces whisked in small batches before every service.
+            </p>
+          </div>
+          <p class="story-signoff">&mdash; Crafted fresh before every service.</p>
+          <div class="story-divider" aria-hidden="true"></div>
           <div class="story-stats">
-            <div>
+            <div class="story-stat">
               <strong>48h</strong>
               <span>Brioche Fermentation</span>
             </div>
-            <div>
+            <div class="story-stat">
               <strong>100%</strong>
               <span>Prime Fresh-Ground Beef</span>
             </div>
-            <div>
+            <div class="story-stat">
               <strong>550&deg;F</strong>
               <span>Cast-Iron Sear</span>
             </div>
@@ -456,6 +495,147 @@
     </section>
 
     <!-- =====================================================
+         SOCIAL GALLERY (Asymmetric Bento Grid)
+         ===================================================== -->
+    <section class="section social-gallery-section" id="social-gallery">
+      <div class="container">
+        <div class="social-gallery-head">
+          <div>
+            <span class="social-eyebrow">SOCIAL GALLERY</span>
+            <h2 class="social-headline">Seen on the Feed.</h2>
+          </div>
+          <a href="#home" class="social-follow-btn" aria-label="Follow @emberandbun">Follow @emberandbun</a>
+        </div>
+
+        <div class="bento-gallery">
+          <!-- 1. Large left vertical tile -->
+          <figure class="bento-tile bento-tile--tall">
+            <img src="assets/social-1.jpg" alt="Double smash burger sizzling on 550°F cast-iron griddle with golden flames and smoke" loading="lazy" />
+          </figure>
+
+          <!-- 2. Top middle tile -->
+          <figure class="bento-tile">
+            <img src="assets/social-2.jpg" alt="Melted aged cheddar cheese stretching off a crispy lacy-edged beef patty" loading="lazy" />
+          </figure>
+
+          <!-- 3. Top right tile -->
+          <figure class="bento-tile">
+            <img src="assets/social-4.jpg" alt="Hand pouring golden-amber house ember sauce over a freshly seared burger" loading="lazy" />
+          </figure>
+
+          <!-- 4. Bottom middle tile -->
+          <figure class="bento-tile">
+            <img src="assets/social-3.jpg" alt="Crispy truffle fries in matte black branded kraft packaging with gold foil" loading="lazy" />
+          </figure>
+
+          <!-- 5. Bottom right tile -->
+          <figure class="bento-tile">
+            <img src="assets/social-5.jpg" alt="Overhead flat-lay of two black ceramic plates with smash burgers, pickles, and vanilla shake" loading="lazy" />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PRE-FOOTER LOCATION & HOURS SECTION
+         ===================================================== -->
+    <section class="section location-section" id="location">
+      <div class="container">
+        <div class="location-card">
+          <!-- Left Column: Interactive Live Map -->
+          <div class="location-map">
+            <div id="live-map" class="live-map-canvas"></div>
+            <div class="live-map-vignette" aria-hidden="true"></div>
+
+            <!-- Hint Top Right -->
+            <div class="map-hint-pill">Click anywhere on map to pin delivery spot</div>
+
+            <!-- Live Distance & ETA Bar (Bottom Left) -->
+            <div id="status-bar" class="rider-status-bar">
+              <div class="rider-status-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="5.5" cy="17.5" r="3" />
+                  <circle cx="18.5" cy="17.5" r="3" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 6h2l1.5 6.5M5.5 17.5l3-6.5h6l-2 6.5M8.5 11L7 8H5" />
+                </svg>
+              </div>
+              <div>
+                <div class="rider-status-title-row">
+                  <span id="live-dot" class="rider-live-dot rider-live-dot--idle" aria-hidden="true"></span>
+                  <p id="status-title" class="rider-status-title">Set Your Delivery Location</p>
+                </div>
+                <p id="status-subtitle" class="rider-status-eta">Search address, use GPS, or click on map</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Address & User Location Input -->
+          <div class="location-info">
+            <span class="location-eyebrow">VISIT THE KITCHEN</span>
+            <h2 class="location-headline">Find Us Late Night.</h2>
+
+            <!-- User Delivery Location Input Box -->
+            <div class="delivery-input-box">
+              <label for="location-input" class="delivery-input-label">Your Delivery Location</label>
+              <div class="delivery-input-row">
+                <input
+                  id="location-input"
+                  type="text"
+                  placeholder="e.g. Gulshan 2, Dhaka"
+                  class="delivery-input"
+                />
+                <button id="search-btn" class="delivery-find-btn" type="button">Find</button>
+              </div>
+              <button id="gps-btn" class="delivery-gps-btn" type="button">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364 0a6.364 6.364 0 11-12.728 0 6.364 6.364 0 0112.728 0z" />
+                </svg>
+                Use my current GPS location
+              </button>
+            </div>
+
+            <div class="location-block">
+              <svg class="location-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+              </svg>
+              <div>
+                <span class="location-label">Kitchen Address</span>
+                <p class="location-value">Road 11, Banani, Dhaka 1213</p>
+              </div>
+            </div>
+
+            <div class="location-block">
+              <svg class="location-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+              </svg>
+              <div>
+                <span class="location-label">Opening Hours</span>
+                <p class="location-value">Mon &ndash; Thu: 11:00 AM &ndash; 1:00 AM</p>
+                <p class="location-value">Fri &ndash; Sun: 11:00 AM &ndash; 2:30 AM</p>
+              </div>
+            </div>
+
+            <div class="location-actions">
+              <a
+                id="directions-btn"
+                href="https://maps.google.com/?q=23.7937,90.4043"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="loc-btn-primary"
+              >
+                Get Directions
+              </a>
+              <a href="tel:+8801700000000" class="loc-btn-secondary">
+                Call to Order
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
          7. FINAL CTA
          ===================================================== -->
     <section class="section final-cta">
@@ -475,11 +655,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a href="#home" class="brand-logo">
-          <svg class="brand-icon" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
-            <path d="M7 16C7 10.477 11.477 6 17 6H19C24.523 6 29 10.477 29 16H7Z" fill="#F4AE32" />
-            <rect x="6" y="18.5" width="24" height="3" rx="1.5" fill="#F5F0E7" />
-            <path d="M8 24H28C28 26.761 25.761 29 23 29H13C10.239 29 8 26.761 8 24Z" fill="#F4AE32" />
-          </svg>
+          <img src="assets/logo.png" alt="EMBER &amp; BUN Logo" class="brand-emblem brand-emblem--lg" />
           <span class="brand-text">EMBER &amp; BUN</span>
         </a>
         <p class="footer-note">Fire-seared smash burgers &amp; craft sides. Crafted fresh until 2:00 AM.</p>
@@ -567,6 +743,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
